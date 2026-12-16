@@ -1,0 +1,165 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the selfheal package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: selfheal 0.0.0-dev\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-14 18:34-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: main.go:152
+msgid "configuration error"
+msgstr ""
+
+#: internal/selfheal/config.go:68
+#, c-format
+msgid "Usage of %s:\n"
+msgstr ""
+
+#: internal/selfheal/config.go:72
+msgid "Docker socket path or tcp:// / tcps:// daemon endpoint"
+msgstr ""
+
+#: internal/selfheal/config.go:73
+msgid ""
+"Default TLS certificates directory (ca.pem, client-cert.pem, client-key.pem)"
+msgstr ""
+
+#: internal/selfheal/config.go:74
+msgid "Explicit path to CA certificate (PEM)"
+msgstr ""
+
+#: internal/selfheal/config.go:75
+msgid "Explicit path to client certificate (PEM)"
+msgstr ""
+
+#: internal/selfheal/config.go:76
+msgid "Explicit path to client private key (PEM)"
+msgstr ""
+
+#: internal/selfheal/config.go:77
+msgid "Skip TLS server certificate verification (not recommended)"
+msgstr ""
+
+#: internal/selfheal/config.go:78
+msgid "Path to log file (empty uses standard output only)"
+msgstr ""
+
+#: internal/selfheal/config.go:79
+msgid "Locale for PO translations (e.g., en, pt_BR)"
+msgstr ""
+
+#: internal/selfheal/config.go:80
+msgid "HTTP/Docker request timeout (e.g., 30s)"
+msgstr ""
+
+#: internal/selfheal/config.go:81
+msgid "Webhook URL for notifications"
+msgstr ""
+
+#: internal/selfheal/config.go:82
+msgid "JSON key used in webhook payload"
+msgstr ""
+
+#: internal/selfheal/config.go:83
+msgid "Apprise endpoint URL"
+msgstr ""
+
+#: internal/selfheal/config.go:84
+msgid "Path to script or executable run after restart"
+msgstr ""
+
+#: internal/selfheal/config.go:85
+msgid "Target label to monitor or 'all'"
+msgstr ""
+
+#: internal/selfheal/config.go:86
+msgid "Initial delay before monitoring starts (e.g., 10s)"
+msgstr ""
+
+#: internal/selfheal/config.go:87
+msgid "Polling interval between checks (e.g., 5s)"
+msgstr ""
+
+#: internal/selfheal/config.go:88
+msgid "Default stop timeout in seconds"
+msgstr ""
+
+#: internal/selfheal/config.go:89
+msgid "Monitor only containers in running state"
+msgstr ""
+
+#: internal/selfheal/config.go:96
+#, c-format
+msgid "invalid interval (%s): must be greater than zero"
+msgstr ""
+
+#: internal/selfheal/config.go:99
+#, c-format
+msgid "invalid timeout (%s): must be greater than zero"
+msgstr ""
+
+#: internal/selfheal/config.go:102
+#, c-format
+msgid "invalid stop-timeout (%d): cannot be negative"
+msgstr ""
+
+#: internal/selfheal/config.go:105
+msgid "invalid webhook-url: must use http:// or https://"
+msgstr ""
+
+#: internal/selfheal/config.go:108
+msgid "invalid apprise-url: must use http:// or https://"
+msgstr ""
+
+#: internal/selfheal/config.go:156
+msgid "failed to read CA %s: %w"
+msgstr ""
+
+#: internal/selfheal/config.go:160
+#, c-format
+msgid "failed to append CA certificate from %s"
+msgstr ""
+
+#: internal/selfheal/config.go:168
+msgid "failed to load client certificate/key pair (%s, %s): %w"
+msgstr ""
+
+#: internal/selfheal/healer.go:41
+msgid "empty unix socket path"
+msgstr ""
+
+#: internal/selfheal/healer.go:66
+msgid "failed to create moby client: %v"
+msgstr ""
+
+#: internal/selfheal/notify.go:64
+#, c-format
+msgid ""
+"Container %s (%s) found to be unhealthy. Successfully restarted the "
+"container!"
+msgstr ""
+
+#: internal/selfheal/notify.go:66
+#, c-format
+msgid ""
+"Container %s (%s) found to be unhealthy. Failed to restart the container!"
+msgstr ""
+
+#: internal/selfheal/notify.go:165
+msgid "path points to a directory"
+msgstr ""
+
+#: internal/selfheal/notify.go:168
+msgid "file does not have execute permission"
+msgstr ""

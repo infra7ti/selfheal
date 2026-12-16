@@ -1,0 +1,27 @@
+services:
+  selfheal:
+    image: local/selfheal:latest-${ARCH}
+    container_name: selfheal-test
+    user: "0:0"
+    environment:
+      INTERVAL: 5s
+      START_PERIOD: 0s
+      DEFAULT_STOP_TIMEOUT: 2
+      CONTAINER_LABEL: autoheal
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  broken:
+    image: busybox:latest
+    container_name: broken-app
+    labels:
+      - "autoheal=true"
+    # Create file /tmp/ok, wait 15s then removes it to simulate a crash
+    command: sh -c "touch /tmp/ok && sleep 15 && rm -f /tmp/ok && sleep 3600"
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ok"]
+      interval: 5s
+      timeout: 2s
+      retries: 2
+      start_period: 2s
+

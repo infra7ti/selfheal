@@ -1,0 +1,246 @@
+.TH SELFHEAL 1 "December 2026" "selfheal 0.1.0" "User Commands"
+.SH NAME
+selfheal \- monitor Docker containers for unhealthy status and restart them
+.SH SYNOPSIS
+.B selfheal
+[\fIOPTIONS\fR] [autoheal|\fICOMMAND\fR [\fIARGS\fR...]]
+.SH DESCRIPTION
+.B selfheal
+polls the Docker/Moby daemon for containers reporting an
+.I unhealthy
+health status, filters them according to label and state rules, restarts
+eligible containers, and dispatches optional notifications or post-restart
+hooks.
+.PP
+Log output is always emitted in English to keep logs consistent and
+parseable, while user-facing errors and notifications follow the resolved
+locale catalog when available.
+.PP
+If positional arguments are provided and the first argument is not
+.BR autoheal ,
+.B selfheal
+executes that command directly with its arguments and exits with the
+child process status code.
+.SH OPTIONS
+Command-line flags override environment variables when both are set:
+.TP
+.BR \-docker\-sock " " \fIPATH_OR_URL\fR
+Docker socket path or endpoint URL (default:
+.IR /var/run/docker.sock ).
+Supports Unix sockets,
+.IR tcp:// ,
+and
+.IR tcps:// .
+.TP
+.BR \-certs\-dir " " \fIDIR\fR
+Default directory containing TLS PEM files
+.RI ( ca.pem ,
+.IR client-cert.pem ,
+.IR client-key.pem )
+when using
+.IR tcps://
+(default:
+.IR /certs ).
+.TP
+.BR \-ca\-cert " " \fIPATH\fR
+Explicit path to the CA certificate PEM file.
+.TP
+.BR \-client\-cert " " \fIPATH\fR
+Explicit path to the client certificate PEM file.
+.TP
+.BR \-client\-key " " \fIPATH\fR
+Explicit path to the client private key PEM file.
+.TP
+.B \-insecure\-tls
+Skip server TLS certificate verification when connecting over
+.IR tcps://
+(not recommended for production).
+.TP
+.BR \-log\-file " " \fIPATH\fR
+Append log output to
+.I PATH
+in addition to standard output (created with mode
+.IR 0600 ).
+.TP
+.BR \-locale " " \fILOCALE\fR
+Locale catalog to load from embedded PO translations (default detected from
+.B LC_ALL
+or
+.BR LANG ,
+falling back to
+.IR en ).
+.TP
+.BR \-timeout " " \fIDURATION\fR
+Request timeout for Docker and notification HTTP calls (default:
+.IR 30s ).
+.TP
+.BR \-webhook\-url " " \fIURL\fR
+HTTP or HTTPS webhook URL for restart notifications.
+.TP
+.BR \-webhook\-entry " " \fIKEY\fR
+JSON field name used in webhook payloads (default:
+.IR text ).
+.TP
+.BR \-apprise\-url " " \fIURL\fR
+HTTP or HTTPS Apprise endpoint URL for restart notifications.
+.TP
+.BR \-post\-restart\-script " " \fIPATH\fR
+Path or executable name invoked asynchronously after a restart attempt,
+receiving container name, short ID, state, and stop timeout.
+.TP
+.BR \-label " " \fILABEL\fR
+Label name that must equal
+.I true
+for a container to be monitored, or
+.I all
+to monitor all containers with unhealthy status (default:
+.IR autoheal ).
+.TP
+.BR \-start\-period " " \fIDURATION\fR
+Initial delay before the first health check cycle (default:
+.IR 0s ).
+.TP
+.BR \-interval " " \fIDURATION\fR
+Polling interval between health check cycles (default:
+.IR 5s ).
+.TP
+.BR \-stop\-timeout " " \fISECONDS\fR
+Default stop timeout in seconds passed to container restart unless
+overridden by container labels
+.I selfheal.stop.timeout
+or
+.I autoheal.stop.timeout
+(default:
+.IR 10 ).
+.TP
+.B \-only\-running
+Monitor only containers currently in
+.I running
+state.
+.SH ENVIRONMENT
+.B selfheal
+supports
+.B SELFHEAL_*
+environment variables with fallback to legacy
+.B AUTOHEAL_*
+or standard Docker/curl variables where applicable.
+.TP
+.BR SELFHEAL_DOCKER_SOCK ", " DOCKER_SOCK
+Docker socket path or endpoint URL (default:
+.IR /var/run/docker.sock ).
+.TP
+.BR SELFHEAL_CERTS_DIR ", " AUTOHEAL_CERTS_DIR
+Default TLS certificate directory (default:
+.IR /certs ).
+.TP
+.BR SELFHEAL_CA_CERT ", " DOCKER_CA_CERT
+Explicit CA certificate path.
+.TP
+.BR SELFHEAL_CLIENT_CERT ", " DOCKER_CLIENT_CERT
+Explicit client certificate path.
+.TP
+.BR SELFHEAL_CLIENT_KEY ", " DOCKER_CLIENT_KEY
+Explicit client private key path.
+.TP
+.BR SELFHEAL_INSECURE_TLS ", " AUTOHEAL_INSECURE_TLS
+Boolean flag to skip TLS server verification (default:
+.IR false ).
+.TP
+.BR SELFHEAL_LOG_FILE ", " AUTOHEAL_LOG_FILE
+Log file path (default: empty).
+.TP
+.BR LC_ALL ", " LANG
+Locale environment variables used to detect the default locale (such as
+.I pt_BR.UTF-8
+or
+.IR en_US.UTF-8 ),
+falling back to
+.IR en
+when unset or set to
+.I C
+or
+.IR POSIX .
+.TP
+.BR SELFHEAL_REQUEST_TIMEOUT ", " CURL_TIMEOUT
+Request timeout in seconds (default:
+.IR 30 ).
+.TP
+.BR SELFHEAL_WEBHOOK_URL ", " WEBHOOK_URL
+Webhook destination URL.
+.TP
+.BR SELFHEAL_WEBHOOK_JSON_ENTRY ", " WEBHOOK_JSON_ENTRY
+JSON key for webhook payload (default:
+.IR text ).
+.TP
+.BR SELFHEAL_APPRISE_URL ", " APPRISE_URL
+Apprise destination URL.
+.TP
+.BR SELFHEAL_POST_RESTART_SCRIPT ", " POST_RESTART_SCRIPT
+Executable path for post-restart hook.
+.TP
+.BR SELFHEAL_CONTAINER_LABEL ", " AUTOHEAL_CONTAINER_LABEL
+Target label name or
+.I all
+(default:
+.IR autoheal ).
+.TP
+.BR SELFHEAL_START_PERIOD ", " AUTOHEAL_START_PERIOD
+Initial delay in seconds (default:
+.IR 0 ).
+.TP
+.BR SELFHEAL_INTERVAL ", " AUTOHEAL_INTERVAL
+Polling interval in seconds (default:
+.IR 5 ).
+.TP
+.BR SELFHEAL_DEFAULT_STOP_TIMEOUT ", " AUTOHEAL_DEFAULT_STOP_TIMEOUT
+Default stop timeout in seconds (default:
+.IR 10 ).
+.TP
+.BR SELFHEAL_ONLY_MONITOR_RUNNING ", " AUTOHEAL_ONLY_MONITOR_RUNNING
+Boolean flag to restrict monitoring to running containers (default:
+.IR false ).
+.SH LABELS
+.TP
+.BR selfheal ", " autoheal
+Set to
+.I true
+when monitoring by label (default label name), or
+.I False
+to explicitly skip a container.
+.TP
+.BR selfheal.stop.timeout ", " autoheal.stop.timeout
+Optional integer stop timeout in seconds for an individual container.
+.SH SIGNALS
+.TP
+.BR SIGTERM ", " SIGINT
+Stop polling, cancel in-flight operations cleanly, wait for active
+notifications to finish, and exit.
+.SH EXIT STATUS
+.TP
+.B 0
+Clean exit or help output displayed.
+.TP
+.B 1
+Runtime failure, unavailable Unix socket, or failed log file setup.
+.TP
+.B 2
+Invalid command-line flags or configuration values.
+.SH EXAMPLES
+Monitor containers with
+.I autoheal=true
+every 5 seconds using the default Unix socket:
+.RS
+.nf
+selfheal
+.fi
+.RE
+.PP
+Connect over TLS using a custom certificate directory and write logs to a file:
+.RS
+.nf
+selfheal -docker-sock tcps://docker.example.internal:2376 \\
+  -certs-dir /etc/selfheal/certs -log-file /var/log/selfheal.log
+.fi
+.RE
+.SH LICENSE
+GPL-3.0-only

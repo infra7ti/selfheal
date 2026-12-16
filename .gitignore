@@ -1,0 +1,106 @@
+# ==============================================================================
+# Build, Distribution & Packaging Artifacts (Python, CMake, Make, RPM, DEB)
+# ==============================================================================
+.Python
+build/
+_build/
+dist/
+out/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.tar.gz
+*.tar.xz
+*.tar.zst
+*.zip
+*.rpm
+*.src.rpm
+*.srpm
+*.deb
+*.changes
+*.buildinfo
+rpmbuild/
+.copr/build/
+
+# ==============================================================================
+# Generated Documentation & Security Audit Reports
+# ==============================================================================
+docs/sast-report.json
+docs/sca-report.json
+docs/api/
+docs/html/
+docs/latex/
+docs/_build/
+site/
+
+# ==============================================================================
+# Python (Bytecode, Virtual Environments, Linters & Test Caches)
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# ==============================================================================
+# Rust (Cargo Build Artifacts)
+# ==============================================================================
+target/
+**/*.rs.bk
+
+# ==============================================================================
+# C / C++ (Object Files, Extensions, Libraries, Executables & Compiler Caches)
+# ==============================================================================
+*.o
+*.obj
+*.lo
+*.la
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.gch
+*.pch
+.cache/
+compile_commands.json
+
+# ==============================================================================
+# Compiled Gettext Catalogs (Keep .po/.pot Sources Tracked)
+# ==============================================================================
+*.mo
+*.gmo
+locale/
+
+# ==============================================================================
+# Editors, IDEs & OS Temporary Files
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+temp/
+

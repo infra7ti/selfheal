@@ -1,0 +1,31 @@
+version = 1
+
+# Documentation, Security & Agent Governance Files (no inline SPDX headers)
+[[annotations]]
+path = [
+    "LICENSE.md",
+    "README.md",
+    "SECURITY.md",
+    "AGENTS.md",
+    ".agents/**",
+    "man/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Christian Tosta"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Go Modules, Packaging Recipes, Compose Tests, Localization Catalogs & Git Configs
+[[annotations]]
+path = [
+    "go.mod",
+    "go.sum",
+    "locales/*.po",
+    "locales/*.pot",
+    ".packaging/**",
+    "tests/**",
+    ".gitignore",
+    ".gitattributes",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Christian Tosta"
+SPDX-License-Identifier = "GPL-3.0-only"
