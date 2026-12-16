@@ -108,6 +108,10 @@ func (h *Healer) CheckAndHeal(ctx context.Context) {
 		return
 	}
 
+	if err := TouchHealthFile(h.cfg.HealthFile); err != nil {
+		log.Printf("failed to update heartbeat file: %v", err)
+	}
+
 	now := time.Now().Format("02-01-2006 15:04:05")
 	for _, c := range res.Items {
 		if ctx.Err() != nil {
@@ -154,7 +158,7 @@ func (h *Healer) CheckAndHeal(ctx context.Context) {
 				log.Printf("%s Container %s (%s) is being removed or no longer exists - skipping", now, name, shortID)
 				continue
 			}
-			log.Printf("%s Restarting container %s failed: %v", now, shortID, err)
+			log.Printf("%s Restarting container %s (%s) failed: %v", now, name, shortID, err)
 			if h.notifier != nil {
 				h.notifier.NotifyRestart(ctx, name, shortID, string(c.State), stopTimeout, false)
 			}
@@ -171,7 +175,7 @@ func isDisabledByLabel(labels map[string]string) bool {
 	if labels == nil {
 		return false
 	}
-	return labels["autoheal"] == "False" || labels["selfheal"] == "False"
+	return strings.EqualFold(labels["autoheal"], "false") || strings.EqualFold(labels["selfheal"], "false")
 }
 
 func resolveStopTimeout(labels map[string]string, fallback int) int {

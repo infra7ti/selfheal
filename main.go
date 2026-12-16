@@ -170,6 +170,14 @@ func main() {
 		loadPOTranslations(cfg.Locale)
 	}
 
+	if cfg.HealthCheck {
+		if err := selfheal.RunHealthCheck(context.Background(), cfg); err != nil {
+			fmt.Fprintf(os.Stderr, "unhealthy: %v\n", err)
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
+
 	if len(cfg.Args) > 0 && cfg.Args[0] != "autoheal" && cfg.Args[0] != "selfheal" {
 		exitCode := runPassthroughCommand(cfg.Args)
 		os.Exit(exitCode)
@@ -177,7 +185,7 @@ func main() {
 
 	logFile, err := setupLogging(cfg.LogFile)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "falha ao configurar arquivo de log: %v\n", err)
+		fmt.Fprintf(os.Stderr, "failed to configure log file: %v\n", err)
 		os.Exit(1)
 	}
 	if logFile != nil {
@@ -188,7 +196,7 @@ func main() {
 
 	if sockPath := cfg.UnixSocketPath(); sockPath != "" {
 		if err := validateUnixSocket(sockPath); err != nil {
-			log.Printf("socket unix indisponivel (%s): %v", sockPath, err)
+			log.Printf("unix socket unavailable (%s): %v", sockPath, err)
 			os.Exit(1)
 		}
 	}
@@ -207,12 +215,16 @@ func main() {
 
 	healer, err := selfheal.NewHealer(cfg, notifier)
 	if err != nil {
-		log.Printf("falha ao iniciar selfheal: %v", err)
+		log.Printf("failed to initialize selfheal: %v", err)
 		os.Exit(1)
 	}
 	defer func() {
 		_ = healer.Close()
 	}()
+
+	if err := selfheal.TouchHealthFile(cfg.HealthFile); err != nil {
+		log.Printf("failed to initialize heartbeat file: %v", err)
+	}
 
 	if cfg.StartPeriod > 0 {
 		log.Printf("Monitoring containers for unhealthy status in %s", cfg.StartPeriod)
@@ -261,7 +273,7 @@ func validateUnixSocket(sockPath string) error {
 		return err
 	}
 	if info.Mode()&os.ModeSocket == 0 {
-		return fmt.Errorf("caminho %s existe mas nao e um socket unix", sockPath)
+		return fmt.Errorf("path %s exists but is not a unix socket", sockPath)
 	}
 	return nil
 }
@@ -277,7 +289,7 @@ func runPassthroughCommand(args []string) int {
 		if errors.As(err, &exitErr) {
 			return exitErr.ExitCode()
 		}
-		fmt.Fprintf(os.Stderr, "falha ao executar comando %s: %v\n", args[0], err)
+		fmt.Fprintf(os.Stderr, "failed running command %s: %v\n", args[0], err)
 		return 1
 	}
 	return 0

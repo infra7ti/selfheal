@@ -1,5 +1,5 @@
 // @file internal/selfheal/notify.go
-// @brief Limited and asyncronous notifications (Webhook, Apprise) and pos-restart hook
+// @brief Limited and asynchronous notifications (Webhook, Apprise) and post-restart hook
 // SPDX-FileCopyrightText: 2026 Christian Tosta
 // SPDX-License-Identifier: GPL-3.0-only
 

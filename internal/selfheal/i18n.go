@@ -1,4 +1,4 @@
-// @file i18n.go
+// @file internal/selfheal/i18n.go
 // @brief Translator hook and locale detection for internal/selfheal package
 // SPDX-FileCopyrightText: 2026 Christian Tosta
 // SPDX-License-Identifier: GPL-3.0-only
@@ -27,7 +27,7 @@ func SetTranslator(fn func(string) string) {
 }
 
 func DetectLocale() string {
-	for _, key := range []string{"LC_ALL", "LANG"} {
+	for _, key := range []string{"SELFHEAL_LOCALE", "LC_ALL", "LANG"} {
 		val := strings.TrimSpace(os.Getenv(key))
 		if val == "" || val == "C" || val == "POSIX" {
 			continue

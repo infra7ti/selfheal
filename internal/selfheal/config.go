@@ -25,6 +25,8 @@ type Config struct {
 	ClientCertPath     string
 	ClientKeyPath      string
 	InsecureSkipVerify bool
+	HealthCheck        bool
+	HealthFile         string
 	LogFile            string
 	Locale             string
 	RequestTimeout     time.Duration
@@ -42,12 +44,13 @@ type Config struct {
 
 func LoadConfig(args []string, stderr io.Writer) (Config, error) {
 	defaults := Config{
-		DockerSock:         envStringFallback([]string{"SELFHEAL_DOCKER_SOCK", "DOCKER_SOCK"}, "/var/run/docker.sock"),
+		DockerSock:         envStringFallback([]string{"SELFHEAL_DOCKER_SOCK", "DOCKER_SOCK", "DOCKER_HOST"}, "/var/run/docker.sock"),
 		CertsDir:           envStringFallback([]string{"SELFHEAL_CERTS_DIR", "AUTOHEAL_CERTS_DIR"}, "/certs"),
 		CACertPath:         envStringFallback([]string{"SELFHEAL_CA_CERT", "DOCKER_CA_CERT"}, ""),
 		ClientCertPath:     envStringFallback([]string{"SELFHEAL_CLIENT_CERT", "DOCKER_CLIENT_CERT"}, ""),
 		ClientKeyPath:      envStringFallback([]string{"SELFHEAL_CLIENT_KEY", "DOCKER_CLIENT_KEY"}, ""),
 		InsecureSkipVerify: envBoolFallback([]string{"SELFHEAL_INSECURE_TLS", "AUTOHEAL_INSECURE_TLS"}, false),
+		HealthFile:         envStringFallback([]string{"SELFHEAL_HEALTH_FILE"}, DefaultHealthFile),
 		LogFile:            envStringFallback([]string{"SELFHEAL_LOG_FILE", "AUTOHEAL_LOG_FILE"}, ""),
 		Locale:             DetectLocale(),
 		RequestTimeout:     time.Duration(envIntFallback([]string{"SELFHEAL_REQUEST_TIMEOUT", "CURL_TIMEOUT"}, 30)) * time.Second,
@@ -75,6 +78,8 @@ func LoadConfig(args []string, stderr io.Writer) (Config, error) {
 	fs.StringVar(&defaults.ClientCertPath, "client-cert", defaults.ClientCertPath, tr("Explicit path to client certificate (PEM)"))
 	fs.StringVar(&defaults.ClientKeyPath, "client-key", defaults.ClientKeyPath, tr("Explicit path to client private key (PEM)"))
 	fs.BoolVar(&defaults.InsecureSkipVerify, "insecure-tls", defaults.InsecureSkipVerify, tr("Skip TLS server certificate verification (not recommended)"))
+	fs.BoolVar(&defaults.HealthCheck, "healthcheck", false, tr("Run self-healthcheck probe and exit"))
+	fs.StringVar(&defaults.HealthFile, "health-file", defaults.HealthFile, tr("Path to heartbeat file used by --healthcheck"))
 	fs.StringVar(&defaults.LogFile, "log-file", defaults.LogFile, tr("Path to log file (empty uses standard output only)"))
 	fs.StringVar(&defaults.Locale, "locale", defaults.Locale, tr("Locale for PO translations (e.g., en, pt_BR)"))
 	fs.DurationVar(&defaults.RequestTimeout, "timeout", defaults.RequestTimeout, tr("HTTP/Docker request timeout (e.g., 30s)"))
@@ -171,6 +176,10 @@ func (c Config) TLSConfig() (*tls.Config, error) {
 	}
 
 	return tlsCfg, nil
+}
+
+func (c Config) MaxHeartbeatAge() time.Duration {
+	return (c.Interval * 2) + c.RequestTimeout + (5 * time.Second)
 }
 
 func hasValidHTTPScheme(rawURL string) bool {

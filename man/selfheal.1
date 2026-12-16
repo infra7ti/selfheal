@@ -1,9 +1,9 @@
-.TH SELFHEAL 1 "December 2026" "selfheal 0.1.0" "User Commands"
+.TH SELFHEAL 1 "December 2026" "selfheal 0.2.0" "User Commands"
 .SH NAME
 selfheal \- monitor Docker containers for unhealthy status and restart them
 .SH SYNOPSIS
 .B selfheal
-[\fIOPTIONS\fR] [autoheal|\fICOMMAND\fR [\fIARGS\fR...]]
+[\fIOPTIONS\fR] [autoheal|selfheal|\fICOMMAND\fR [\fIARGS\fR...]]
 .SH DESCRIPTION
 .B selfheal
 polls the Docker/Moby daemon for containers reporting an
@@ -17,12 +17,17 @@ parseable, while user-facing errors and notifications follow the resolved
 locale catalog when available.
 .PP
 If positional arguments are provided and the first argument is not
-.BR autoheal ,
+.B autoheal
+or
+.BR selfheal ,
 .B selfheal
 executes that command directly with its arguments and exits with the
 child process status code.
 .SH OPTIONS
 Command-line flags override environment variables when both are set:
+.TP
+.B \-version
+Print the program version and exit.
 .TP
 .BR \-docker\-sock " " \fIPATH_OR_URL\fR
 Docker socket path or endpoint URL (default:
@@ -56,6 +61,16 @@ Skip server TLS certificate verification when connecting over
 .IR tcps://
 (not recommended for production).
 .TP
+.B \-healthcheck
+Run the self-healthcheck probe (verifying both the heartbeat timestamp and
+Docker/Moby daemon connectivity) and exit.
+.TP
+.BR \-health\-file " " \fIPATH\fR
+Path to the heartbeat file written during polling cycles and verified by
+.B \-healthcheck
+(default:
+.IR /tmp/selfheal.health ).
+.TP
 .BR \-log\-file " " \fIPATH\fR
 Append log output to
 .I PATH
@@ -64,7 +79,8 @@ in addition to standard output (created with mode
 .TP
 .BR \-locale " " \fILOCALE\fR
 Locale catalog to load from embedded PO translations (default detected from
-.B LC_ALL
+.BR SELFHEAL_LOCALE ,
+.BR LC_ALL ,
 or
 .BR LANG ,
 falling back to
@@ -82,7 +98,7 @@ JSON field name used in webhook payloads (default:
 .IR text ).
 .TP
 .BR \-apprise\-url " " \fIURL\fR
-HTTP or HTTPS Apprise endpoint URL for restart notifications.
+HTTP or HTTPS Apprise API endpoint URL for restart notifications.
 .TP
 .BR \-post\-restart\-script " " \fIPATH\fR
 Path or executable name invoked asynchronously after a restart attempt,
@@ -125,7 +141,7 @@ environment variables with fallback to legacy
 .B AUTOHEAL_*
 or standard Docker/curl variables where applicable.
 .TP
-.BR SELFHEAL_DOCKER_SOCK ", " DOCKER_SOCK
+.BR SELFHEAL_DOCKER_SOCK ", " DOCKER_SOCK ", " DOCKER_HOST
 Docker socket path or endpoint URL (default:
 .IR /var/run/docker.sock ).
 .TP
@@ -146,10 +162,16 @@ Explicit client private key path.
 Boolean flag to skip TLS server verification (default:
 .IR false ).
 .TP
+.B SELFHEAL_HEALTH_FILE
+Path to the heartbeat file used by
+.B \-healthcheck
+(default:
+.IR /tmp/selfheal.health ).
+.TP
 .BR SELFHEAL_LOG_FILE ", " AUTOHEAL_LOG_FILE
 Log file path (default: empty).
 .TP
-.BR LC_ALL ", " LANG
+.BR SELFHEAL_LOCALE ", " LC_ALL ", " LANG
 Locale environment variables used to detect the default locale (such as
 .I pt_BR.UTF-8
 or
@@ -173,7 +195,7 @@ JSON key for webhook payload (default:
 .IR text ).
 .TP
 .BR SELFHEAL_APPRISE_URL ", " APPRISE_URL
-Apprise destination URL.
+Apprise API destination URL.
 .TP
 .BR SELFHEAL_POST_RESTART_SCRIPT ", " POST_RESTART_SCRIPT
 Executable path for post-restart hook.
@@ -205,8 +227,8 @@ Boolean flag to restrict monitoring to running containers (default:
 Set to
 .I true
 when monitoring by label (default label name), or
-.I False
-to explicitly skip a container.
+.I false
+(case-insensitive) to explicitly skip a container.
 .TP
 .BR selfheal.stop.timeout ", " autoheal.stop.timeout
 Optional integer stop timeout in seconds for an individual container.
@@ -218,10 +240,10 @@ notifications to finish, and exit.
 .SH EXIT STATUS
 .TP
 .B 0
-Clean exit or help output displayed.
+Clean exit, healthy probe status, or help/version output displayed.
 .TP
 .B 1
-Runtime failure, unavailable Unix socket, or failed log file setup.
+Runtime failure, failed healthcheck probe, unavailable Unix socket, or failed log file setup.
 .TP
 .B 2
 Invalid command-line flags or configuration values.
@@ -238,8 +260,15 @@ selfheal
 Connect over TLS using a custom certificate directory and write logs to a file:
 .RS
 .nf
-selfheal -docker-sock tcps://docker.example.internal:2376 \\
-  -certs-dir /etc/selfheal/certs -log-file /var/log/selfheal.log
+selfheal \-docker\-sock tcps://docker.example.internal:2376 \\
+  \-certs\-dir /etc/selfheal/certs \-log\-file /var/log/selfheal.log
+.fi
+.RE
+.PP
+Run the built-in self-healthcheck probe inside a distroless container:
+.RS
+.nf
+selfheal \-healthcheck
 .fi
 .RE
 .SH LICENSE
