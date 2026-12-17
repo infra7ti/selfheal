@@ -1,18 +1,12 @@
-# Security Policy (`SECURITY.md`)
+# Security Policy
 
-**Maintainer:** `<Author or Organization Name>` (`GH: @christiantosta` — <https://github.com>)
+**Maintainer:** Christian Tosta ([@christiantosta](https://github.com/christiantosta))
 
 ---
 
 ## 1. Supported Versions
 
-Security updates and patches are provided only for the latest release and the active development branch (`main`). Older versions are not maintained.
-
-| Version / Branch | Supported |
-| :--- | :--- |
-| Latest Release (`vX.Y.Z`) | :white_check_mark: Yes |
-| `main` (active development) | :white_check_mark: Yes |
-| Older Releases | :x: No |
+Security updates and patches are provided only for the latest release and the active development branch (`devel`). Older versions are not maintained and updates are strongly recommended.
 
 ---
 
@@ -21,7 +15,7 @@ Security updates and patches are provided only for the latest release and the ac
 **Please do NOT report security vulnerabilities through public GitHub issues, discussions, or pull requests.**
 
 To report a vulnerability privately:
-1. Navigate to the **Security** tab of this repository (`https://github.com<christiantosta>/selfheal/security`).
+1. Navigate to the [**Security**](https://github.com/infra7ti/selfheal/security) tab of this repository .
 2. Click **"Report a vulnerability"** to open a private GitHub Security Advisory.
 3. Include the following details to help reproduce and fix the issue quickly:
    - Affected component, file, or CLI flag;
